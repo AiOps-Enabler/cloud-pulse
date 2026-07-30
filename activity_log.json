@@ -1,0 +1,124 @@
+{
+  "value": [
+    {
+      "eventDataId": "evt-0001",
+      "eventTimestamp": "2026-07-30T09:16:30Z",
+      "operationName": {
+        "value": "Microsoft.Network/dnszones/recordsets/write"
+      },
+      "status": {
+        "value": "Succeeded"
+      },
+      "category": {
+        "value": "Administrative"
+      },
+      "caller": "alice@contoso.com",
+      "claims": {
+        "idp": "https://sts.windows.net/contoso/"
+      },
+      "correlationId": "corr-aaa",
+      "resourceId": "/subscriptions/8f4c1a2e-6b7d-4e9f-a1c3-2d5e7f9b0a11/resourceGroups/rg-dns/providers/Microsoft.Network/dnszones/example.com/MX/@",
+      "httpRequest": {
+        "clientIpAddress": "203.0.113.44"
+      },
+      "tenantId": "11112222-3333-4444-5555-666677778888"
+    },
+    {
+      "eventDataId": "evt-0002",
+      "eventTimestamp": "2026-07-30T09:20:30Z",
+      "operationName": {
+        "value": "Microsoft.Network/dnszones/recordsets/delete"
+      },
+      "status": {
+        "value": "Succeeded"
+      },
+      "category": {
+        "value": "Administrative"
+      },
+      "caller": "b3f9c2d1-4a5e-4c7b-9d8e-1f2a3b4c5d6e",
+      "claims": {
+        "appid": "b3f9c2d1-4a5e-4c7b-9d8e-1f2a3b4c5d6e"
+      },
+      "correlationId": "corr-bbb",
+      "resourceId": "/subscriptions/8f4c1a2e-6b7d-4e9f-a1c3-2d5e7f9b0a11/resourceGroups/rg-dns/providers/Microsoft.Network/dnszones/payments.contoso.com/TXT/_acme-challenge",
+      "httpRequest": {
+        "clientIpAddress": "198.51.100.7"
+      }
+    },
+    {
+      "eventDataId": "evt-0003",
+      "eventTimestamp": "2026-07-30T09:12:30Z",
+      "operationName": {
+        "value": "Microsoft.Authorization/roleAssignments/write"
+      },
+      "status": {
+        "value": "Succeeded"
+      },
+      "category": {
+        "value": "Administrative"
+      },
+      "caller": "bob@contoso.com",
+      "claims": {
+        "idp": "https://sts.windows.net/contoso/"
+      },
+      "resourceId": "/subscriptions/8f4c1a2e-6b7d-4e9f-a1c3-2d5e7f9b0a11/providers/Microsoft.Authorization/roleAssignments/9c8b7a65-4321-4321-4321-0f1e2d3c4b5a",
+      "httpRequest": {
+        "clientIpAddress": "203.0.113.9"
+      }
+    },
+    {
+      "eventDataId": "evt-0004",
+      "eventTimestamp": "2026-07-30T09:04:30Z",
+      "operationName": {
+        "value": "Microsoft.Storage/storageAccounts/write"
+      },
+      "status": {
+        "value": "Succeeded"
+      },
+      "category": {
+        "value": "Administrative"
+      },
+      "caller": "c1d2e3f4-5678-4abc-9def-0123456789ab",
+      "claims": {
+        "appid": "c1d2e3f4-5678-4abc-9def-0123456789ab"
+      },
+      "resourceId": "/subscriptions/8f4c1a2e-6b7d-4e9f-a1c3-2d5e7f9b0a11/resourceGroups/rg-app/providers/Microsoft.Storage/storageAccounts/stappprod01"
+    },
+    {
+      "eventDataId": "evt-0005",
+      "eventTimestamp": "2026-07-30T09:21:30Z",
+      "operationName": {
+        "value": "Microsoft.Storage/storageAccounts/read"
+      },
+      "status": {
+        "value": "Succeeded"
+      },
+      "caller": "alice@contoso.com",
+      "resourceId": "/subscriptions/8f4c1a2e-6b7d-4e9f-a1c3-2d5e7f9b0a11/resourceGroups/rg-app/providers/Microsoft.Storage/storageAccounts/stappprod01"
+    },
+    {
+      "eventDataId": "evt-0006",
+      "eventTimestamp": "2026-07-30T09:22:30Z",
+      "operationName": {
+        "value": "Microsoft.Compute/virtualMachines/write"
+      },
+      "status": {
+        "value": "Started"
+      },
+      "caller": "alice@contoso.com",
+      "resourceId": "/subscriptions/8f4c1a2e-6b7d-4e9f-a1c3-2d5e7f9b0a11/resourceGroups/rg-app/providers/Microsoft.Compute/virtualMachines/vm-build-01"
+    },
+    {
+      "eventDataId": "evt-0007",
+      "eventTimestamp": "2026-07-30T09:23:30Z",
+      "operationName": {
+        "value": "Microsoft.Insights/AlertRules/Activated/action"
+      },
+      "status": {
+        "value": "Succeeded"
+      },
+      "caller": "system",
+      "resourceId": "/subscriptions/8f4c1a2e-6b7d-4e9f-a1c3-2d5e7f9b0a11/providers/Microsoft.Insights/alertRules/cpu"
+    }
+  ]
+}

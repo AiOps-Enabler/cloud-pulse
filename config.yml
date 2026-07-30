@@ -1,0 +1,57 @@
+# cloud-pulse configuration
+#
+# Every key here has a working default; this file exists so you can see what is
+# tunable without reading the source.
+
+# replay | azure | webhook
+#   replay   read events from a JSON file — no cloud account, used for tests/demo
+#   azure    poll the Azure Activity Log (needs Reader at subscription scope)
+#   webhook  receive Azure Event Grid pushes (true real time)
+source: replay
+
+azure:
+  # Also read from AZURE_SUBSCRIPTION_ID, which wins over this value.
+  subscription_id: ""
+  # How far back to look on the first poll. Later polls track a moving cursor
+  # with an overlap, so a restart never silently skips a window.
+  lookback_minutes: 15
+
+webhook:
+  host: 0.0.0.0
+  port: 8080
+  # Optional shared secret; Event Grid sends it as the X-Pulse-Secret header.
+  secret_env: PULSE_WEBHOOK_SECRET
+
+exchange:
+  # Where sibling findings are read from and patterns are written to.
+  #   <local_dir>/findings/<agent>/*.json   inbound
+  #   <local_dir>/patterns/cloud-pulse/*.json  outbound
+  local_dir: exchange
+  consume_hours: 24
+
+  # The platform-hosted exchange. Left disabled because the endpoint paths are
+  # not settled yet — fill them in and flip enabled to true. The local backend
+  # keeps working either way, so nothing is lost in the meantime.
+  http:
+    enabled: false
+    base_url: ""
+    consume_path: ""     # e.g. /api/v1/fleet/findings
+    publish_path: ""     # e.g. /api/v1/fleet/patterns
+    token_env: PULSE_EXCHANGE_TOKEN
+
+baseline:
+  path: state/baseline.json
+  # The agent stays quiet until it has seen this much. Both gates must pass.
+  maturity_events: 200
+  maturity_hours: 48
+
+correlation:
+  # How long before a sibling's detection a control-plane change can have
+  # happened and still be considered its cause.
+  window_minutes: 60
+
+reporting:
+  # Sanitized. Safe to publish and to upload as a CI artifact.
+  public_out: result.json
+  # Full detail: principals, IPs, resource IDs. Gitignored, never uploaded.
+  private_out: state/details.json

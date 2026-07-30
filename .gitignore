@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Private channel: principals, IPs, resource IDs. Never commit these.
+state/
+exchange/
+result.json
+.env

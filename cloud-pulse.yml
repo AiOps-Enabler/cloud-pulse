@@ -1,0 +1,113 @@
+name: cloud-pulse
+
+# The daemon (see Dockerfile) is the real-time deployment. This workflow is the
+# zero-infrastructure backstop: a scheduled sweep at cron resolution, plus the
+# test suite on every push.
+
+on:
+  schedule:
+    # every 30 minutes, off the hour to avoid the Actions stampede
+    - cron: "7,37 * * * *"
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# NOTE: version tags rather than commit SHAs so a fresh clone works out of the
+# box. Pin them for real use:
+#   gh api repos/actions/checkout/commits/v4 --jq .sha
+
+permissions:
+  contents: read
+  id-token: write   # federated credential for Azure, and keyless reporting
+
+concurrency:
+  group: cloud-pulse
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install core dependencies
+        run: pip install PyYAML
+      - name: Run tests
+        run: python tests/test_pulse.py
+
+  sweep:
+    # Only sweep on a schedule or a manual run, and only when a subscription is
+    # actually configured. A fork PR must never try to reach Azure.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: cloud-pulse   # gate the federated credential behind an environment
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      # Cache ONLY the baseline. It contains hashed actor keys, operations,
+      # resource types and counts — no principals, IPs or resource IDs (there
+      # are tests asserting that). state/details.json is deliberately excluded:
+      # fork PRs can read base-branch caches, and that file is the private
+      # channel.
+      - name: Restore learned baseline
+        uses: actions/cache@v4
+        with:
+          path: state/baseline.json
+          key: cloud-pulse-baseline-${{ github.run_id }}
+          restore-keys: |
+            cloud-pulse-baseline-
+
+      - name: Run one cycle
+        env:
+          AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+          AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+          PULSE_EXCHANGE_TOKEN: ${{ secrets.PULSE_EXCHANGE_TOKEN }}
+        run: |
+          if [[ -z "$AZURE_SUBSCRIPTION_ID" ]]; then
+            echo "::notice::AZURE_SUBSCRIPTION_ID is not set — running the replay" \
+                 "source so the pipeline is still exercised end to end"
+            python tests/make_fixtures.py
+            python agent.py --source replay --once
+          else
+            python agent.py --source azure --once
+          fi
+
+      # ------------------------------------------------------------------ #
+      # Reporting
+      #
+      # Replace this step with the snippet the monitoring platform's connect
+      # wizard generates. result.json is the sanitized public channel and is
+      # safe to send; state/details.json is not and must never be uploaded.
+      # ------------------------------------------------------------------ #
+      - name: Report run
+        if: always()
+        run: |
+          echo "::group::result.json (public channel)"
+          cat result.json
+          echo "::endgroup::"
+          # <-- paste the generated reporting step here
+
+      - name: Upload public result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cloud-pulse-result
+          path: result.json      # public channel only — never state/
+          retention-days: 30

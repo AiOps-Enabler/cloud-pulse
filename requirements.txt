@@ -1,0 +1,6 @@
+PyYAML==6.0.2
+
+# Only needed for `source: azure`. The replay and webhook sources run on the
+# standard library alone, so tests and demos need nothing from this block.
+azure-identity==1.25.3
+azure-mgmt-monitor==7.0.0
